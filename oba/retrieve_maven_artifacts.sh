@@ -50,3 +50,7 @@ copy_and_rename_artifact \
 copy_and_rename_artifact \
     "org.postgresql:postgresql:${POSTGRESQL_CONNECTOR_VERSION}:jar" \
     "postgresql"
+
+copy_and_rename_artifact \
+    "com.microsoft.sqlserver:mssql-jdbc:${MSSQL_JDBC_VERSION}:jar" \
+    "mssql-jdbc"

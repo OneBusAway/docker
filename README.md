@@ -106,8 +106,8 @@ The images are built to be safe by default, but a few things are the operator's 
 ### Deployment Parameters
 
 * Database
-  * `JDBC_URL` - The JDBC connection URL for your MySQL or PostgreSQL database.
-  * `JDBC_DRIVER` - The JDBC driver class name: `com.mysql.cj.jdbc.Driver` or `org.postgresql.Driver`
+  * `JDBC_URL` - The JDBC connection URL for your MySQL, PostgreSQL, or Microsoft SQL Server database.
+  * `JDBC_DRIVER` - The JDBC driver class name: `com.mysql.cj.jdbc.Driver`, `org.postgresql.Driver`, or `com.microsoft.sqlserver.jdbc.SQLServerDriver`
   * `JDBC_USER` - The username for your database.
   * `JDBC_PASSWORD` - The password for your database.
 * GTFS (Optional, required only when using `oba_app` independently)

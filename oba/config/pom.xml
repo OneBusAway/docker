@@ -56,5 +56,10 @@
             <artifactId>postgresql</artifactId>
             <version>${POSTGRESQL_CONNECTOR_VERSION}</version>
         </dependency>
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <version>${MSSQL_JDBC_VERSION}</version>
+        </dependency>
     </dependencies>
 </project>
