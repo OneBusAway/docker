@@ -1,6 +1,8 @@
 ARG OBA_VERSION=2.7.3
 ARG POSTGRESQL_CONNECTOR_VERSION=42.7.4
 ARG MYSQL_CONNECTOR_VERSION=8.4.0
+# The "jre11" build of the driver matches the JDK 11 runtime of this image.
+ARG MSSQL_JDBC_VERSION=13.6.3.jre11
 # Pinned so image contents are reproducible and an upstream compromise of a
 # moving target (@latest) can't silently land in a release. Bump deliberately.
 ARG GTFSTIDY_VERSION=v0.0.0-20260823202512-95d4796d9e7c
@@ -36,6 +38,9 @@ ENV POSTGRESQL_CONNECTOR_VERSION=${POSTGRESQL_CONNECTOR_VERSION}
 ARG MYSQL_CONNECTOR_VERSION
 ENV MYSQL_CONNECTOR_VERSION=${MYSQL_CONNECTOR_VERSION}
 
+ARG MSSQL_JDBC_VERSION
+ENV MSSQL_JDBC_VERSION=${MSSQL_JDBC_VERSION}
+
 RUN apt-get update && apt-get install -y maven
 
 # Start configuring OBA
@@ -70,6 +75,9 @@ ENV POSTGRESQL_CONNECTOR_VERSION=${POSTGRESQL_CONNECTOR_VERSION}
 
 ARG MYSQL_CONNECTOR_VERSION
 ENV MYSQL_CONNECTOR_VERSION=${MYSQL_CONNECTOR_VERSION}
+
+ARG MSSQL_JDBC_VERSION
+ENV MSSQL_JDBC_VERSION=${MSSQL_JDBC_VERSION}
 
 ENV CATALINA_HOME=/usr/local/tomcat
 ENV TZ=America/New_York
@@ -167,6 +175,10 @@ COPY --from=builder \
     /oba/libs/postgresql.jar \
     $CATALINA_HOME/webapps/ROOT/WEB-INF/lib/
 
+COPY --from=builder \
+    /oba/libs/mssql-jdbc.jar \
+    $CATALINA_HOME/webapps/ROOT/WEB-INF/lib/
+
 RUN mkdir -p /opt/oba/logs
 RUN chown -R oba_user:oba_group /opt/oba/logs
 RUN chmod 755 /opt/oba/logs
@@ -189,6 +201,10 @@ COPY --from=builder \
 
 COPY --from=builder \
     /oba/libs/postgresql.jar \
+    onebusaway-transit-data-federation-webapp/WEB-INF/lib/
+
+COPY --from=builder \
+    /oba/libs/mssql-jdbc.jar \
     onebusaway-transit-data-federation-webapp/WEB-INF/lib/
 
 ##########
