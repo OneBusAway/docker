@@ -20,10 +20,22 @@ jobs:
         with:
           persist-credentials: false
 
+      # The renderer is compiled by the image builds with the Go version pinned
+      # in the Dockerfiles; fail if the test toolchain drifts from it.
+      - name: Guard - renderer tests use the image build's Go version
+        run: |
+          workflow_go="$(sed -n 's/^ *go-version: "\([^"]*\)"/\1/p' .github/workflows/test.yaml)"
+          [ -n "$workflow_go" ] || { echo "could not read go-version from test.yaml"; exit 1; }
+          for dockerfile in oba/Dockerfile bundler/Dockerfile; do
+            image_go="$(sed -n 's/^FROM golang:\([0-9][0-9.]*\)-bookworm.*/\1/p' "$dockerfile" | head -n1)"
+            [ "$image_go" = "$workflow_go" ] \
+              || { echo "$dockerfile: ${image_go:-<missing>}"; echo "workflow: $workflow_go"; exit 1; }
+          done
+
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.22"
+          go-version: "1.27.5"
 
       - name: Run renderer tests
         working-directory: oba/config/template_renderer
