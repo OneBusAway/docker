@@ -110,6 +110,10 @@ The images are built to be safe by default, but a few things are the operator's 
   * `JDBC_DRIVER` - The JDBC driver class name: `com.mysql.cj.jdbc.Driver`, `org.postgresql.Driver`, or `com.microsoft.sqlserver.jdbc.SQLServerDriver`
   * `JDBC_USER` - The username for your database.
   * `JDBC_PASSWORD` - The password for your database.
+* API server
+  * `FEDERATION_READ_TIMEOUT_MS` - Optional: how long each call from the API webapp to the transit data federation webapp in the same container waits for data, in milliseconds (default 30000). When it runs out the request fails instead of holding a thread for as long as the federation is stuck. With `USER_CONFIGURED=1` this has no effect: set `connectTimeout` and `readTimeout` on the `transitDataService` bean in your own `data-sources.xml`.
+  * `MAX_REQUEST_THREADS` - Optional: how many API requests are worked on at once (default 200, which is also the sensible maximum); the rest wait. Behind a proxy that reads each response in full before passing it on, a lower value such as 50 can keep response times down when the server is overloaded. Otherwise slow clients hold threads while they download, so keep the default.
+  * The access log (`/usr/local/tomcat/logs/localhost_access_log.*.txt`) is kept for 3 days.
 * GTFS (Optional, required only when using `oba_app` independently)
   * `GTFS_URL` - The URL to the GTFS feed you want to use.
   * `BUNDLE_INPUTS_URL` - URL to a bundle-inputs.json manifest for multi-input mode; specifies per-feed zips, agency IDs, and optional stop consolidation mapping. Mutually exclusive with GTFS_URL, GTFS_ZIP_FILENAME, and STOP_CONSOLIDATION_URL.

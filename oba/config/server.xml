@@ -43,7 +43,11 @@
   </Service>
 
   <Service name="Catalina">
+    <!-- maxThreads comes from MAX_REQUEST_THREADS by way of bin/setenv.sh. Each
+         request makes its calls to CatalinaInternal one at a time, so that
+         connector's 200 threads are enough for up to 200 here. -->
     <Connector port="8080" protocol="HTTP/1.1"
+               maxThreads="${oba.max_request_threads}"
                connectionTimeout="20000"
                maxParameterCount="1000"
                xpoweredBy="false"
@@ -56,7 +60,7 @@
         <Valve className="org.apache.catalina.valves.ErrorReportValve"
                showReport="false" showServerInfo="false" />
         <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs"
-               prefix="localhost_access_log" suffix=".txt"
+               prefix="localhost_access_log" suffix=".txt" maxDays="3"
                pattern="%h %l %u %t &quot;%r&quot; %s %b" />
       </Host>
     </Engine>

@@ -12,6 +12,10 @@
     <property name="serviceUrl"
       value="http://127.0.0.1:8081/onebusaway-transit-data-federation-webapp/remoting/transit-data-service" />
     <property name="serviceInterface" value="org.onebusaway.transit_data.services.TransitDataService" />
+    <!-- Without these a call waits forever, so a federation webapp that stops
+         answering ends up holding every request thread of the public connector. -->
+    <property name="connectTimeout" value="2000" />
+    <property name="readTimeout" value="{{ FEDERATION_READ_TIMEOUT_MS }}" />
   </bean>
 
   <bean id="apiKeyValidationService" class="org.onebusaway.users.impl.validation.KeyValidationServiceImpl" />

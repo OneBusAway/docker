@@ -78,7 +78,13 @@ render() {
 
 # JSON is built with jq so values containing quotes, spaces, or backslashes are
 # encoded correctly instead of corrupting (or injecting into) the document.
-API_JSON="$(jq -n --arg TEST_API_KEY "$TEST_API_KEY" --arg JDBC_DRIVER "$JDBC_DRIVER" '$ARGS.named')"
+# FEDERATION_READ_TIMEOUT_MS: how long the API webapp waits for the federation
+# webapp to answer a call. 0 would mean "forever", so it isn't accepted.
+case "$FEDERATION_READ_TIMEOUT_MS" in
+    ''|*[!0-9]*|0*|??????????*) FEDERATION_READ_TIMEOUT_MS=30000 ;;
+esac
+API_JSON="$(jq -n --arg TEST_API_KEY "$TEST_API_KEY" --arg JDBC_DRIVER "$JDBC_DRIVER" \
+    --arg FEDERATION_READ_TIMEOUT_MS "$FEDERATION_READ_TIMEOUT_MS" '$ARGS.named')"
 render "$API_XML_SOURCE" "$API_XML_DESTINATION" "$API_JSON"
 
 #####
