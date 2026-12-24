@@ -67,7 +67,11 @@ fi
 gzip_headers=$(curl -s --max-time $CURL_TIMEOUT \
     -H "Accept-Encoding: gzip" \
     -D - -o /dev/null \
-    "http://localhost:8080/api/where/stops-for-route/${ROUTE_ID}.json?key=test")
+    "http://localhost:8080/api/where/stops-for-route/${ROUTE_ID}.json?key=test"); curl_status=$?
+if [ "$curl_status" -ne 0 ]; then
+    echo "Error: curl failed for stops-for-route/${ROUTE_ID}.json (exit ${curl_status})."
+    exit 1
+fi
 if echo "$gzip_headers" | grep -qi '^Content-Encoding:[[:space:]]*gzip'; then
     echo "Large response is gzip-compressed (Content-Encoding: gzip)."
 else
