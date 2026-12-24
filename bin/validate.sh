@@ -62,6 +62,25 @@ else
     exit 1
 fi
 
+# A large response should be gzip-compressed on the public connector.
+# stops-for-route is well above Tomcat's compressionMinSize (1024 bytes).
+gzip_headers=$(curl -s --max-time $CURL_TIMEOUT \
+    -H "Accept-Encoding: gzip" \
+    -D - -o /dev/null \
+    "http://localhost:8080/api/where/stops-for-route/${ROUTE_ID}.json?key=test"); curl_status=$?
+if [ "$curl_status" -ne 0 ]; then
+    echo "Error: curl failed for stops-for-route/${ROUTE_ID}.json (exit ${curl_status})."
+    exit 1
+fi
+if echo "$gzip_headers" | grep -qi '^Content-Encoding:[[:space:]]*gzip'; then
+    echo "Large response is gzip-compressed (Content-Encoding: gzip)."
+else
+    echo "Error: large response from stops-for-route/${ROUTE_ID}.json is not gzip-compressed."
+    echo "Response headers:"
+    echo "$gzip_headers"
+    exit 1
+fi
+
 # Get stop details
 stop_response=$(curl -s --max-time $CURL_TIMEOUT "http://localhost:8080/api/where/stop/${STOP_ID}.json?key=test")
 stop_id_check=$(echo "$stop_response" | jq -r '.data.entry.id')
