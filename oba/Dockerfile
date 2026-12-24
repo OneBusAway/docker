@@ -1,4 +1,4 @@
-ARG OBA_VERSION=2.7.3
+ARG OBA_VERSION=2.7.4
 ARG POSTGRESQL_CONNECTOR_VERSION=42.7.4
 ARG MYSQL_CONNECTOR_VERSION=8.4.0
 # The "jre11" build of the driver matches the JDK 11 runtime of this image.
