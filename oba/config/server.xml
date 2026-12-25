@@ -46,12 +46,31 @@
     <!-- maxThreads comes from MAX_REQUEST_THREADS by way of bin/setenv.sh. Each
          request makes its calls to CatalinaInternal one at a time, so that
          connector's 200 threads are enough for up to 200 here. -->
+    <!--
+      HTTP gzip compression is enabled on the public API connector only. The
+      8081 connector above is loopback-only, so compressing its traffic would
+      just burn CPU with no network saving.
+
+      OneBusAway returns a strong ETag (e.g. ETag: 327633170), and Tomcat 9
+      does not compress responses with a strong ETag by default.
+      noCompressionStrongETag="false" overrides that. The attribute is
+      deprecated and removed in Tomcat 10, so before upgrading OneBusAway must
+      emit weak ETags (W/"...") instead:
+      https://github.com/OneBusAway/onebusaway-application-modules/issues/502
+      Then this attribute can be removed.
+
+      compressibleMimeType is intentionally left unset: Tomcat's defaults
+      already cover JSON, XML, HTML, plain text and JavaScript (for JSONP).
+    -->
     <Connector port="8080" protocol="HTTP/1.1"
                maxThreads="${oba.max_request_threads}"
                connectionTimeout="20000"
                maxParameterCount="1000"
                xpoweredBy="false"
-               server="OneBusAway" />
+               server="OneBusAway"
+               compression="on"
+               compressionMinSize="1024"
+               noCompressionStrongETag="false" />
     <Engine name="Catalina" defaultHost="localhost">
       <Host name="localhost" appBase="webapps"
             unpackWARs="false" autoDeploy="false" deployOnStartup="true"
