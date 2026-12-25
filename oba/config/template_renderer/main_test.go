@@ -315,3 +315,24 @@ func TestContextTemplateEscapesAttributeBreakout(t *testing.T) {
 		t.Errorf("rendered context.xml is not well-formed: %v", err)
 	}
 }
+
+const apiTemplatePath = "../onebusaway-api-webapp-data-sources.xml.hbs"
+
+// A call from the API webapp to the federation webapp must not be able to wait
+// forever; see the comment in the template.
+func TestAPITemplateBoundsFederationCalls(t *testing.T) {
+	json := `{"JDBC_DRIVER":"org.postgresql.Driver","TEST_API_KEY":"","FEDERATION_READ_TIMEOUT_MS":"45000"}`
+
+	out, err := renderTemplate(apiTemplatePath, json)
+	if err != nil {
+		t.Fatalf("renderTemplate returned an error: %v", err)
+	}
+	for _, want := range []string{
+		`<property name="connectTimeout" value="2000" />`,
+		`<property name="readTimeout" value="45000" />`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %s:\n%s", want, out)
+		}
+	}
+}
